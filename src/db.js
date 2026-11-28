@@ -30,6 +30,9 @@ db.version(2)
     }
   });
 
+// v3: Bible reading log (one row per passage read) and the reading plan (portion lists, assignments).
+db.version(3).stores({ readings: 'id, date, track, readAt', readingPlan: 'id' });
+
 const DAY = 86400000;
 const SEED_SECTIONS = ['Family', 'Church', 'Friends', 'Missions', 'Work'];
 const DEFAULT_SETTINGS = { id: 'settings', defaultExpiryDays: 30, alertLeadDays: 7, lastExportedAt: null };
@@ -65,19 +68,19 @@ export function now() {
   }
   return Date.now();
 }
-const iso = () => new Date(now()).toISOString();
+export const iso = () => new Date(now()).toISOString();
 
 // ---------- record stamping ----------
 
 let deviceId = null;
 export const getDeviceId = () => deviceId;
 
-const stamp = (obj) => {
+export const stamp = (obj) => {
   const t = iso();
   return { createdAt: t, updatedAt: t, deletedAt: null, ...obj, deviceId };
 };
-const touch = (obj) => ({ ...obj, updatedAt: iso(), deviceId });
-const live = (r) => !r.deletedAt;
+export const touch = (obj) => ({ ...obj, updatedAt: iso(), deviceId });
+export const live = (r) => !r.deletedAt;
 
 export const startOfDay = (t) => {
   const d = new Date(t);
@@ -311,11 +314,12 @@ export async function deleteSection(id) {
 
 // ---------- backup ----------
 
-const TABLES = ['sections', 'requests', 'prayers', 'notes', 'settings'];
+const TABLES = ['sections', 'requests', 'prayers', 'notes', 'settings', 'readings', 'readingPlan'];
+const TRACKS = ['ot', 'nt', 'psalm'];
 const NOT_A_BACKUP = 'This file is not a Prayer List backup.';
 
 export async function exportData() {
-  const data = { app: 'prayerapp', version: 2, exportedAt: iso() };
+  const data = { app: 'prayerapp', version: 3, exportedAt: iso() };
   await saveSettings({ lastExportedAt: data.exportedAt });
   for (const t of TABLES) data[t] = await db[t].toArray();
   data.settings = data.settings.filter((s) => s.id === 'settings'); // the device id stays on this device
@@ -356,8 +360,14 @@ export function validateBackup(data) {
       throw new Error(`This backup looks damaged: note ${i + 1} is incomplete.`);
     }
   });
+  (data.readings || []).forEach((r, i) => {
+    if (!TRACKS.includes(r.track) || typeof r.passage !== 'string' || typeof r.date !== 'string') {
+      throw new Error(`This backup looks damaged: reading ${i + 1} is incomplete.`);
+    }
+  });
   const count = (rows) => (rows || []).filter(live).length;
   return {
+    readings: count(data.readings),
     exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : null,
     requests: count(data.requests),
     active: data.requests.filter((r) => live(r) && r.status === 'active').length,
@@ -384,6 +394,8 @@ async function replaceAll(data) {
   await db.sections.bulkPut(data.sections || []);
   await db.prayers.bulkPut(data.prayers || []);
   await db.notes.bulkPut(data.notes || []);
+  await db.readings.bulkPut(data.readings || []);
+  await db.readingPlan.bulkPut(data.readingPlan || []);
   const settings = (data.settings || []).find((s) => s.id === 'settings');
   await db.settings.put({ ...DEFAULT_SETTINGS, ...(settings || {}), id: 'settings' });
   // Rebuild the derived stats: older backups don't carry them.

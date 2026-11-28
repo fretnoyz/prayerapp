@@ -27,6 +27,16 @@ Each time the shortcut runs, Safari opens a new tab. Close the extra tabs now an
 
 Open the link in Chrome. "Add to Home screen" is fine on Android because Chrome shares storage. Tap **+**, then the keyboard mic to dictate.
 
+## Bible reading log
+
+Tap **Set up** on Today (or in Settings) and enter where you are: the next Old Testament chapter, this month's New Testament portion, and the current Psalm.
+
+- **Morning:** the next OT chapter (straight through, skipping Psalms unless you turn them on; after Malachi it starts again at Genesis) and this month's NT portion. After you mark a chapter read, **+ next chapter** appears so you can double up after a missed day.
+- **Evening:** the Psalm for this half of the month. Long Psalms are split (Psalm 119 in four parts).
+- On the **1st** the next NT portion comes up, and on the **1st and 16th** the next Psalm. Tap **Change** to pick a different one.
+- Tap a reading you've marked to add a note. **Pray about this** turns the note into a prayer request.
+- The **Reading** tab shows your log by date or by book. The portion lists are editable in **Settings → Bible reading**.
+
 ## Back up your list
 
 Your list lives only on this phone, and Safari can clear data for sites you haven't used in a while. Go to **Settings → Export backup** now and then, and save the file to iCloud Drive or Files. **Import backup** restores it, on this phone or a new one. If you import the wrong file, **Undo import** (in Settings, for 7 days) puts back the list as it was.

@@ -205,3 +205,27 @@ textarea { resize: vertical; }
   .item { min-height: 0; padding: 6px 0; }
   .done .text { color: #000; }
 }
+
+/* Bible reading */
+.reading { margin-bottom: 8px; }
+.reading h3:first-child { margin-top: 12px; }
+.list-head { font-family: Georgia, 'Times New Roman', serif; font-weight: 600; font-size: 20px; margin: 28px 0 0; }
+.reading-item { text-align: left; border-radius: 0; min-height: 60px; align-items: flex-start; }
+.reading-item .text, .reading-item .meta { display: block; }
+.reading-note { font-family: Georgia, serif; font-style: italic; font-size: 15px; margin-top: 4px; color: var(--ink); }
+.list li.extra .check span { border-style: dashed; }
+.list li.extra .text { color: var(--muted); }
+.list .change { align-self: center; margin-right: 14px; font-size: 14px; color: var(--muted); }
+.check:disabled { opacity: 1; }
+.reading-setup { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; }
+.reading-setup p { margin: 0; }
+.ot-picker { display: flex; gap: 8px; }
+.ot-picker select:last-child { width: 90px; flex: none; }
+.ot-row { display: flex; gap: 8px; align-items: center; }
+.ot-row .ot-picker { flex: 1; }
+.portion-line { margin: 12px 0 4px; }
+.portion-lists { margin-top: 12px; }
+.portion-lists summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+.portion-lists textarea { margin-top: 4px; font-size: 15px; color: var(--ink); }
+.spacer { flex: 1; }
+.settings .never { margin: 8px 0; }

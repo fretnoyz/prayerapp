@@ -355,6 +355,86 @@ try {
   await ctx2.close();
   ok('storage failure shows an error screen with Try again and Import backup');
 
+
+  // 13. Bible reading log (fresh context, clock fixed at Sat Nov 28, 2026)
+  const ctx3 = await browser.newContext({ ...devices['iPhone 13'] });
+  ctx3.setDefaultTimeout(8000);
+  const rp = await watch(await ctx3.newPage(), 'reading');
+  const clockAt = (isoLocal) => rp.evaluate((v) => localStorage.setItem('prayer.now', v), isoLocal);
+  await rp.goto(BASE);
+  await clockAt('2026-11-28T07:30:00');
+  await rp.reload();
+  await rp.getByText('Bible reading', { exact: false }).first().waitFor();
+  await rp.getByRole('button', { name: 'Set up' }).click();
+  const sheet = rp.locator('.sheet');
+  await sheet.getByLabel('Old Testament book').selectOption('Proverbs');
+  await sheet.getByLabel('Chapter').selectOption('30');
+  await sheet.getByLabel('New Testament portion this month').selectOption('Romans 5–7');
+  await sheet.getByLabel('Psalm for this half of the month').selectOption('Psalm 91');
+  await shotOf(rp, 'reading-setup');
+  await sheet.getByRole('button', { name: 'Start' }).click();
+  const readingRows = () => rp.locator('.reading .list li .text').allTextContents();
+  await rp.locator('.reading').waitFor();
+  assert.deepEqual(await readingRows(), ['Proverbs 30', 'Romans 5–7', 'Psalm 91']);
+  await rp.getByText('New Testament · through Nov 30').waitFor();
+  ok('reading setup seeds Proverbs 30, Romans 5–7 and Psalm 91');
+
+  await rp.getByLabel('Mark Proverbs 30 read').click();
+  await rp.getByRole('button', { name: 'Add note' }).click();
+  await rp.locator('.sheet textarea').fill('The words of Agur: give me neither poverty nor riches.');
+  await rp.locator('.sheet').getByRole('button', { name: 'Save' }).click();
+  await rp.getByText('give me neither poverty nor riches').waitFor();
+  assert.deepEqual(await readingRows(), ['Proverbs 30', '+ Proverbs 31', 'Romans 5–7', 'Psalm 91']);
+  await rp.getByLabel('Mark Proverbs 31 read').click();
+  await rp.locator('.reading .list li .text', { hasText: '+ Ecclesiastes 1' }).waitFor();
+  assert.equal(await rp.getByLabel('Read Proverbs 30 (tap to undo)').isDisabled(), true);
+  ok('OT: read, note, double up; only the latest chapter can be undone');
+
+  await rp.getByLabel('Mark Romans 5–7 read').click();
+  await rp.locator('.reading li.done .text', { hasText: 'Romans 5–7' }).waitFor();
+  await rp.getByLabel('Note for Romans 5–7').click();
+  await rp.locator('.sheet textarea').fill('Pray for the Williams family to know peace with God');
+  await rp.getByRole('button', { name: 'Pray about this' }).click();
+  await rp.getByText('Added to prayer list').waitFor();
+  await rp.locator('.list li .text', { hasText: 'Pray for the Williams family' }).first().waitFor();
+  await shotOf(rp, 'reading-today');
+  ok('NT read; a reading note becomes a prayer request');
+
+  await rp.goto(BASE + '#/today');
+  await clockAt('2026-12-01T07:30:00');
+  await rp.reload();
+  await rp.locator('.reading').waitFor();
+  assert.deepEqual(await readingRows(), ['Ecclesiastes 1', 'Romans 8–10', 'Psalm 92']);
+  await rp.getByText('New Testament · through Dec 31 · new').waitFor();
+  await rp.getByText('Psalm · through Dec 15 · new').waitFor();
+  ok('Dec 1: new NT portion and Psalm; OT picks up where it left off');
+
+  await rp.locator('.reading li', { hasText: 'Romans 8–10' }).getByRole('button', { name: 'Change' }).click();
+  await rp.locator('.sheet select').selectOption('Ephesians');
+  await rp.getByRole('button', { name: 'Use Ephesians' }).click();
+  await rp.locator('.reading .text', { hasText: 'Ephesians' }).waitFor();
+  ok('portion can be changed');
+
+  await rp.getByRole('link', { name: 'Reading' }).click();
+  await rp.getByText('3 readings logged').waitFor();
+  await rp.getByText('give me neither poverty nor riches').waitFor();
+  await shotOf(rp, 'reading-history');
+  await rp.locator('.chip', { hasText: 'By book' }).click();
+  await rp.getByText('Proverbs · 2').waitFor();
+  await rp.getByText('Romans · 1').waitFor();
+  ok('reading history by date and by book');
+
+  await rp.goto(BASE + '#/settings');
+  await rp.getByText('Show reading on Today').waitFor();
+  await rp.getByText('New Testament this month:').waitFor();
+  await shotOf(rp, 'reading-settings');
+  await rp.emulateMedia({ colorScheme: 'dark' });
+  await rp.goto(BASE + '#/today');
+  await rp.locator('.reading').waitFor();
+  await shotOf(rp, 'reading-dark');
+  await ctx3.close();
+  ok('reading settings shown');
+
   assert.deepEqual(errors, []);
   ok('no console errors or CSP violations');
   console.log('\nAll tests passed.');

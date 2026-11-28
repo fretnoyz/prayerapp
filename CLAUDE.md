@@ -28,6 +28,14 @@ Every record: UUID `id`, `createdAt`, `updatedAt`, `deletedAt` (soft delete). De
 - **notes**: id, requestId, prayerId (optional, when added right after praying), text, createdAt, author (reserved, null)
 - **settings** (single record): defaultExpiryDays (default 30), alertLeadDays (default 7)
 
+- **readings** (v3): id, track (`ot` | `nt` | `psalm`), passage, date (local YYYY-MM-DD), readAt (strictly increasing), book/chapter (OT only), note, prayerRequestId
+- **readingPlan** (v3, one row `plan`): enabled, includePsalmsInOt, ntList, psalmList, otStart {book, chapter, setAt}, assignments [{track, period, label, index, auto}]
+
+## Bible reading rules
+- OT: next chapter follows the most recent OT reading (or `otStart` if set by hand more recently). Skips Psalms unless includePsalmsInOt; wraps Malachi → Genesis 1.
+- NT portion per calendar month (period `YYYY-MM`); Psalm portion per half month (`YYYY-MM-a` 1st–15th, `-b` 16th–end). A missing period is auto-assigned the list item after the latest list-based assignment (custom portions don't move the place).
+- Pure rules live in src/bible.js; storage in src/reading.js; UI in src/reading-ui.jsx.
+
 ## Behavior rules
 - **Expiry sweep on app open:** active requests with expiresAt < now → `expired`.
 - **Expiring soon:** active and expiresAt within alertLeadDays → banner on Today.
